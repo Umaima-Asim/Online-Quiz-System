@@ -1,12 +1,19 @@
 {
   "name": "online-quiz-system",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "A web-based Online Quiz System built with Node.js, Express and MongoDB.",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "test": "node --check server.js && node --check routes/quizRoutes.js && node --check models/Quiz.js"
   },
-  "keywords": [],
+  "keywords": [
+    "online-quiz",
+    "nodejs",
+    "express",
+    "mongodb",
+    "devops"
+  ],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
