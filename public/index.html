@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizMaster - Online Quiz System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f0ff;
+            color: #333;
+        }
+
+        header {
+            background: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        header h2 {
+            color: #6c45b5;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #444;
+            margin-left: 20px;
+            font-weight: bold;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 90px 20px;
+        }
+
+        .hero h1 {
+            color: #59349c;
+            font-size: 42px;
+            margin-bottom: 18px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 28px;
+        }
+
+        button {
+            background: #6c45b5;
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #51328f;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            padding: 20px 8% 60px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            width: 280px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        }
+
+        .card h3 {
+            color: #6c45b5;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            color: #666;
+            line-height: 1.5;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>QuizMaster</h2>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="#features">Features</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>Test Your Knowledge!</h1>
+
+        <p>
+            Challenge yourself with our online quizzes
+            and check your knowledge instantly.
+        </p>
+
+        <button onclick="startQuiz()">Start Quiz</button>
+    </section>
+
+    <section class="features" id="features">
+
+        <div class="card">
+            <h3>Multiple Choice Quizzes</h3>
+            <p>Answer interesting multiple-choice questions.</p>
+        </div>
+
+        <div class="card">
+            <h3>Instant Results</h3>
+            <p>Get your score immediately after submitting your quiz.</p>
+        </div>
+
+        <div class="card">
+            <h3>Track Your Progress</h3>
+            <p>Test your knowledge and improve your learning.</p>
+        </div>
+
+    </section>
+
+    <footer>
+        Online Quiz System | 2026
+    </footer>
+
+    <script>
+        function startQuiz() {
+            window.location.href = "quiz.html";
+        }
+    </script>
+
+</body>
+</html>

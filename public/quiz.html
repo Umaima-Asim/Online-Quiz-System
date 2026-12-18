@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Take Quiz - QuizMaster</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f0ff;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 40px auto;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(80, 50, 130, 0.10);
+        }
+
+        h1 {
+            color: #6c45b5;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            text-align: center;
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        .question {
+            background: #faf8ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 22px 0;
+            border: 1px solid #eee7ff;
+        }
+
+        .question h3 {
+            color: #51328f;
+            margin-top: 0;
+        }
+
+        .option {
+            display: block;
+            padding: 10px;
+            margin: 7px 0;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .option:hover {
+            background: #eee7ff;
+        }
+
+        input[type="radio"] {
+            margin-right: 9px;
+            accent-color: #6c45b5;
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            background: #6c45b5;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 25px;
+        }
+
+        button:hover {
+            background: #51328f;
+        }
+
+        button:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+        #result {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+            background: #f5f0ff;
+        }
+
+        .correct {
+            color: #218838;
+        }
+
+        .incorrect {
+            color: #dc3545;
+        }
+
+        .status {
+            text-align: center;
+            color: #6c45b5;
+            padding: 20px;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #6c45b5;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1 id="quizTitle">Online Quiz</h1>
+
+        <p class="description" id="quizDescription">
+            Test your knowledge!
+        </p>
+
+        <p id="status" class="status">Loading quiz...</p>
+
+        <form id="quizForm" style="display: none;">
+            <div id="questionsContainer"></div>
+
+            <button type="submit" id="submitButton">
+                Submit Quiz
+            </button>
+        </form>
+
+        <div id="result"></div>
+
+        <a href="index.html" class="back-link">
+            Back to Home
+        </a>
+
+    </div>
+
+    <script>
+        const API_URL = "/api/quizzes";
+
+        let currentQuiz = null;
+
+        const quizForm = document.getElementById("quizForm");
+        const questionsContainer = document.getElementById("questionsContainer");
+        const statusElement = document.getElementById("status");
+        const resultElement = document.getElementById("result");
+        const submitButton = document.getElementById("submitButton");
+
+        function escapeHTML(value) {
+            return String(value).replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[character]);
+        }
+
+        async function loadQuiz() {
+            try {
+                const response = await fetch(API_URL);
+
+                if (!response.ok) {
+                    throw new Error("Unable to load quizzes.");
+                }
+
+                const quizzes = await response.json();
+
+                if (!quizzes.length) {
+                    statusElement.textContent = "No quizzes available.";
+                    return;
+                }
+
+                currentQuiz = quizzes[0];
+
+                document.getElementById("quizTitle").textContent =
+                    currentQuiz.title;
+
+                document.getElementById("quizDescription").textContent =
+                    currentQuiz.description;
+
+                questionsContainer.innerHTML = "";
+
+                currentQuiz.questions.forEach((question, index) => {
+                    const questionDiv = document.createElement("div");
+                    questionDiv.className = "question";
+
+                    questionDiv.innerHTML = `
+                        <h3>${index + 1}. ${escapeHTML(question.question)}</h3>
+
+                        ${question.options.map(option => `
+                            <label class="option">
+                                <input
+                                    type="radio"
+                                    name="question_${index}"
+                                    value="${escapeHTML(option)}"
+                                    required
+                                >
+                                ${escapeHTML(option)}
+                            </label>
+                        `).join("")}
+                    `;
+
+                    questionsContainer.appendChild(questionDiv);
+                });
+
+                statusElement.style.display = "none";
+                quizForm.style.display = "block";
+
+            } catch (error) {
+                statusElement.textContent =
+                    "Error loading quiz. Please refresh the page.";
+                console.error(error);
+            }
+        }
+
+        quizForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            if (!currentQuiz) {
+                return;
+            }
+
+            const answers = [];
+
+            currentQuiz.questions.forEach((question, index) => {
+                const selected = document.querySelector(
+                    `input[name="question_${index}"]:checked`
+                );
+
+                if (selected) {
+                    answers.push({
+                        questionId: question._id,
+                        answer: selected.value
+                    });
+                }
+            });
+
+            submitButton.disabled = true;
+            submitButton.textContent = "Submitting...";
+
+            try {
+                const response = await fetch(
+                    `${API_URL}/submit/${currentQuiz._id}`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({ answers })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || "Submission failed.");
+                }
+
+                let resultHTML = `
+                    <h2 class="correct">Quiz Submitted Successfully!</h2>
+                    <h3>Your Score: ${data.score} / ${data.totalQuestions}</h3>
+                    <h3>Percentage: ${data.percentage}%</h3>
+                    <hr>
+                    <h3>Answer Review</h3>
+                `;
+
+                data.results.forEach((item, index) => {
+                    resultHTML += `
+                        <div class="question">
+                            <h4>${index + 1}. ${escapeHTML(item.question)}</h4>
+                            <p class="${item.isCorrect ? "correct" : "incorrect"}">
+                                ${item.isCorrect ? "Correct Answer!" : "Incorrect Answer"}
+                            </p>
+                            <p>Your Answer: ${escapeHTML(item.selectedAnswer ?? "Not answered")}</p>
+                            <p>Correct Answer: ${escapeHTML(item.correctAnswer)}</p>
+                        </div>
+                    `;
+                });
+
+                resultElement.innerHTML = resultHTML;
+                resultElement.style.display = "block";
+
+                quizForm.style.display = "none";
+
+            } catch (error) {
+                alert(error.message);
+                submitButton.disabled = false;
+                submitButton.textContent = "Submit Quiz";
+            }
+        });
+
+        loadQuiz();
+    </script>
+
+</body>
+</html>
